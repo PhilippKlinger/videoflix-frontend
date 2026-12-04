@@ -21,8 +21,9 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/register/`, data, { context: OWN_ERRORS() });
   }
 
+  // uid and token come from the link in the mail; encoded, a "../" cannot leave its path segment.
   activateAccount(uid: string, token: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/activate/${uid}/${token}/`);
+    return this.http.get(`${this.baseUrl}/activate/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`);
   }
 
   getNewActivationEmail(data: any): Observable<any> {
@@ -51,7 +52,7 @@ export class ApiService {
   }
 
   resetPasswordConfirm(uid: string, token: string, data: PasswordConfirmRequest): Observable<any> {
-    return this.http.post(`${this.baseUrl}/password_confirm/${uid}/${token}/`, data, { context: OWN_ERRORS() });
+    return this.http.post(`${this.baseUrl}/password_confirm/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`, data, { context: OWN_ERRORS() });
   }
 
   /** Measured stream statistics; the component shows its own error text. */

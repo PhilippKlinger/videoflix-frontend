@@ -78,6 +78,14 @@ describe('ApiService', () => {
     req.flush({});
   });
 
+  it('keeps uid and token from the link inside their own path segment', () => {
+    service.activateAccount('../MQ', '../../logout').subscribe();
+    httpMock.expectOne('/api/activate/..%2FMQ/..%2F..%2Flogout/').flush({});
+
+    service.resetPasswordConfirm('../MQ', '../../logout', { new_password: 'secret12', confirm_password: 'secret12' }).subscribe();
+    httpMock.expectOne('/api/password_confirm/..%2FMQ/..%2F..%2Flogout/').flush({});
+  });
+
   it('getVideos reads /api/video/', () => {
     service.getVideos().subscribe();
     const req = httpMock.expectOne('/api/video/');
