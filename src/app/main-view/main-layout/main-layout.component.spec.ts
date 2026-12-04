@@ -47,6 +47,17 @@ describe('MainLayoutComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/']);
   });
 
+  it('logout stays on the page and says so when the server call fails', () => {
+    const navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture.nativeElement.querySelector('button.logout-link').click();
+    TestBed.inject(HttpTestingController).expectOne('/api/logout/').flush({}, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    expect(navigateSpy).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain('Logging out did not work. Please try again in a moment.');
+  });
+
   describe('under the hood', () => {
     const footer = (): HTMLElement => fixture.nativeElement.querySelector('footer');
     const attestation = (): HTMLAnchorElement | null => footer().querySelector('a[href="' + ATTESTATIONS_URL + '"]');
