@@ -8,7 +8,7 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build -- --configuration production
 
-FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+FROM nginx/nginx-unprivileged:1.30-alpine@sha256:00dd7b9d89a7683b2681184cbaa9535aa98d93d3a138ddd9ad323a16f000e35c
 LABEL org.opencontainers.image.title="videoflix-frontend"
 LABEL org.opencontainers.image.source="https://github.com/PhilippKlinger/videoflix-frontend"
 # Alpine security fixes often land before the base image is rebuilt (Trivy gate in CI).
