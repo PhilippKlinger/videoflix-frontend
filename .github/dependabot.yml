@@ -58,3 +58,7 @@ updates:
       default-days: 14
     commit-message:
       prefix: "chore(deps)"
+    ignore:
+      # Node 24 LTS is the runtime (decision 2026-10-31); majors wait
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
