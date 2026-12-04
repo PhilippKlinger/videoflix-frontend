@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpContext, HttpErrorResponse, HttpEvent } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
+import { HttpClient, HttpContext, HttpEvent } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { ConversionProgress, StreamStats, Video } from '../models/video.model';
 import { CurrentUser, LoginRequest, PasswordConfirmRequest, RegisterRequest } from '../models/user.model';
 import { environment } from '../environments/environment';
@@ -73,27 +73,11 @@ export class ApiService {
     });
   }
 
-  updateVideo(videoId: number, videoData: Partial<Video>): Observable<Video> {
-    return this.http.patch<Video>(`${this.baseUrl}/video/${videoId}/`, videoData);
-  }
-
   deleteVideo(videoId: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/video/${videoId}/`, { context: OWN_ERRORS() });
   }
 
   getConversionProgress(videoId: number): Observable<ConversionProgress> {
     return this.http.get<ConversionProgress>(`${this.baseUrl}/conversion-progress/${videoId}/`, { context: OWN_ERRORS() });
-  }
-
-
-
-
-  clearCache(): Observable<any> {
-    return this.http.post(`${this.baseUrl}/clear-cache/`, {}).pipe(
-      catchError((error: HttpErrorResponse) => {
-        console.error('Cache clear failed', error);
-        return throwError(() => new Error('Cache clear failed'));
-      })
-    );
   }
 }

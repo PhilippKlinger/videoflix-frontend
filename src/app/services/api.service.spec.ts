@@ -128,13 +128,6 @@ describe('ApiService', () => {
     expect(status).toBe('processing');
   });
 
-  it('updateVideo patches /api/video/1/', () => {
-    service.updateVideo(1, { title: 'New' }).subscribe();
-    const req = httpMock.expectOne('/api/video/1/');
-    expect(req.request.method).toBe('PATCH');
-    req.flush({});
-  });
-
   it('the form calls leave error display to their component (SHOWS_OWN_ERRORS)', () => {
     const calls: [
       string,
