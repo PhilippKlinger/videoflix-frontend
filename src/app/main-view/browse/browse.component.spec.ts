@@ -62,6 +62,12 @@ describe('BrowseComponent', () => {
     }
   });
 
+  it('has exactly one main landmark, the one of the layout', () => {
+    create('member', [{ ...TEST_VIDEO, id: 1 }]);
+    expect(fixture.nativeElement.querySelectorAll('main').length).toBe(1);
+    expect(query('main .browse-container')).not.toBeNull();
+  });
+
   it('renders every catalog tile as a button and a video without thumbnail without a broken hero image', () => {
     create('member', [{ ...TEST_VIDEO, id: 1, thumbnail_url: null }]);
     expect(query('img.hero-bg')).toBeNull();
