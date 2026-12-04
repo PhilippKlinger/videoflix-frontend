@@ -27,7 +27,7 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
             <mat-label>Password</mat-label>
-            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password">
+            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password">
             <mat-icon matPrefix>lock</mat-icon>
             <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
               [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
@@ -49,7 +49,7 @@
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Confirm Password</mat-label>
             <input matInput [type]="showConfirmPassword ? 'text' : 'password'" formControlName="password_confirm"
-              [errorStateMatcher]="mismatchMatcher">
+              autocomplete="new-password" [errorStateMatcher]="mismatchMatcher">
             <mat-icon matPrefix>lock</mat-icon>
             <button mat-icon-button matSuffix type="button" (click)="toggleConfirmPasswordVisibility()"
               [attr.aria-label]="showConfirmPassword ? 'Hide password confirmation' : 'Show password confirmation'">

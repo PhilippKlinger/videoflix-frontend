@@ -31,6 +31,11 @@ describe('RegisterComponent', () => {
     expect(input.getAttribute('autocomplete')).toBe('email');
   });
 
+  it('marks both password fields as a new password for password managers', () => {
+    const inputs: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('input[formControlName^="password"]'));
+    expect(inputs.map(input => input.getAttribute('autocomplete'))).toEqual(['new-password', 'new-password']);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
