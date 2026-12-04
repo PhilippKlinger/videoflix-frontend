@@ -62,6 +62,21 @@ describe('RegisterComponent', () => {
     expect(hint?.textContent).toContain(PASSWORD_HINT);
   });
 
+  it('tells at the confirmation field when the passwords differ', () => {
+    const confirm: HTMLInputElement = fixture.nativeElement.querySelector('input[formControlName="password_confirm"]');
+    const field: HTMLElement = confirm.closest('mat-form-field')!;
+    component.registerForm.patchValue({ username: 'a@b.de', password: 'secret12', password_confirm: 'secret13' });
+    confirm.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')?.textContent).toContain('Passwords must match.');
+
+    component.registerForm.patchValue({ password_confirm: 'secret12' });
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')).toBeNull();
+  });
+
   it('server rejection of the password shows PASSWORD_HINT at the field, not the server text', () => {
     const rejection = new HttpErrorResponse({ status: 400, error: { non_field_errors: ['This password is too common.'] } });
     vi.spyOn(TestBed.inject(ApiService), 'registerUser').mockReturnValue(throwError(() => rejection));

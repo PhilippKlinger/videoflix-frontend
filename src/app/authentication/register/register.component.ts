@@ -5,7 +5,7 @@ import { ApiService } from 'src/app/services/api.service';
 import { MaterialModule } from 'src/app/material/material.module';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
-import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, isPasswordRejection } from '../password-rules';
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, PasswordMismatchMatcher, isPasswordRejection } from '../password-rules';
 
 @Component({
   selector: 'app-register',
@@ -25,6 +25,7 @@ export class RegisterComponent implements OnInit {
   registerSuccess = false;
   formError = '';
   readonly passwordHint = PASSWORD_HINT;
+  readonly mismatchMatcher = new PasswordMismatchMatcher();
   timeLeft = 5;
   countdownTimer: any;
   showPassword = false;
