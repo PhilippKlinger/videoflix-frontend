@@ -49,6 +49,14 @@ describe('RegisterComponent', () => {
     expect(registerSpy).toHaveBeenCalledWith({ email: 'a@b.de', password: 'secret12', confirmed_password: 'secret12' });
   });
 
+  it('the mismatch follows a later change of the first password', () => {
+    component.registerForm.patchValue({ password: 'secret12', password_confirm: 'secret13' });
+    expect(component.registerForm.hasError('mismatch')).toBe(true);
+
+    component.registerForm.get('password')!.setValue('secret13');
+    expect(component.registerForm.hasError('mismatch')).toBe(false);
+  });
+
   it('password with 7 characters is invalid, with 8 valid', () => {
     const password = component.registerForm.get('password')!;
     password.setValue('abcdefg1');

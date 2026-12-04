@@ -37,23 +37,10 @@ export class RegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.registerForm = this.fb.group({
-      email: [''],
       username: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
       password_confirm: ['', Validators.required]
     }, { validators: this.passwordMatchValidator });
-
-    this.registerForm.get('username')!.valueChanges.subscribe(value => {
-      this.registerForm.get('email')!.setValue(value, { emitEvent: false });
-    });
-
-    this.registerForm.get('password')!.valueChanges.subscribe(() => {
-      this.registerForm.updateValueAndValidity();
-    });
-
-    this.registerForm.get('password_confirm')!.valueChanges.subscribe(() => {
-      this.registerForm.updateValueAndValidity();
-    });
   }
 
 
@@ -77,8 +64,8 @@ export class RegisterComponent implements OnInit {
     this.formError = '';
     this.requestloading = true;
 
-    const { email, password, password_confirm } = this.registerForm.value;
-    this.api.registerUser({ email, password, confirmed_password: password_confirm }).subscribe({
+    const { username, password, password_confirm } = this.registerForm.value;
+    this.api.registerUser({ email: username, password, confirmed_password: password_confirm }).subscribe({
       next: () => {
         this.registerSuccess = true;
         this.requestloading = false;
