@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpContext, HttpErrorResponse, HttpEvent } from '@angular/common/http';
-import { Observable, catchError, throwError } from 'rxjs';
+import { HttpClient, HttpContext, HttpEvent } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { ConversionProgress, StreamStats, Video } from '../models/video.model';
 import { CurrentUser, LoginRequest, PasswordConfirmRequest, RegisterRequest } from '../models/user.model';
 import { environment } from '../environments/environment';
@@ -21,8 +21,9 @@ export class ApiService {
     return this.http.post(`${this.baseUrl}/register/`, data, { context: OWN_ERRORS() });
   }
 
+  // uid and token come from the link in the mail; encoded, a "../" cannot leave its path segment.
   activateAccount(uid: string, token: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/activate/${uid}/${token}/`);
+    return this.http.get(`${this.baseUrl}/activate/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`);
   }
 
   getNewActivationEmail(data: any): Observable<any> {
@@ -51,7 +52,7 @@ export class ApiService {
   }
 
   resetPasswordConfirm(uid: string, token: string, data: PasswordConfirmRequest): Observable<any> {
-    return this.http.post(`${this.baseUrl}/password_confirm/${uid}/${token}/`, data, { context: OWN_ERRORS() });
+    return this.http.post(`${this.baseUrl}/password_confirm/${encodeURIComponent(uid)}/${encodeURIComponent(token)}/`, data, { context: OWN_ERRORS() });
   }
 
   /** Measured stream statistics; the component shows its own error text. */
@@ -72,27 +73,11 @@ export class ApiService {
     });
   }
 
-  updateVideo(videoId: number, videoData: Partial<Video>): Observable<Video> {
-    return this.http.patch<Video>(`${this.baseUrl}/video/${videoId}/`, videoData);
-  }
-
   deleteVideo(videoId: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/video/${videoId}/`, { context: OWN_ERRORS() });
   }
 
   getConversionProgress(videoId: number): Observable<ConversionProgress> {
     return this.http.get<ConversionProgress>(`${this.baseUrl}/conversion-progress/${videoId}/`, { context: OWN_ERRORS() });
-  }
-
-
-
-
-  clearCache(): Observable<any> {
-    return this.http.post(`${this.baseUrl}/clear-cache/`, {}).pipe(
-      catchError((error: HttpErrorResponse) => {
-        console.error('Cache clear failed', error);
-        return throwError(() => new Error('Cache clear failed'));
-      })
-    );
   }
 }

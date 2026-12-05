@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 
 import { AuthService } from './auth-service.service';
 import { VideoService } from './video.service';
@@ -101,5 +101,28 @@ describe('AuthService', () => {
     expect(current).toBeNull();
     expect(completed).toBe(true);
     expect(failed).toBe(false);
+  });
+
+  const failures: [
+    string,
+    (req: TestRequest) => void
+  ][] = [
+    ['status 500', req => req.flush({}, { status: 500, statusText: 'Server Error' })],
+    ['status 0', req => req.error(new ProgressEvent('error'))],
+  ];
+  failures.forEach(([name, fail]) => {
+    it('logout keeps the session and reports the failure for ' + name, () => {
+      service.loadCurrentUser().subscribe();
+      httpMock.expectOne('/api/me/').flush(user);
+
+      let current = null as CurrentUser | null;
+      service.currentUser$.subscribe(u => current = u);
+      let failed = false;
+      service.logout().subscribe({ error: () => failed = true });
+      fail(httpMock.expectOne('/api/logout/'));
+
+      expect(failed).toBe(true);
+      expect(current).toEqual(user);
+    });
   });
 });

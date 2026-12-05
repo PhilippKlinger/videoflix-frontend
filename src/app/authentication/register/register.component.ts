@@ -5,7 +5,7 @@ import { ApiService } from 'src/app/services/api.service';
 import { MaterialModule } from 'src/app/material/material.module';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
-import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, isPasswordRejection } from '../password-rules';
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, PasswordMismatchMatcher, isPasswordRejection } from '../password-rules';
 
 @Component({
   selector: 'app-register',
@@ -25,6 +25,7 @@ export class RegisterComponent implements OnInit {
   registerSuccess = false;
   formError = '';
   readonly passwordHint = PASSWORD_HINT;
+  readonly mismatchMatcher = new PasswordMismatchMatcher();
   timeLeft = 5;
   countdownTimer: any;
   showPassword = false;
@@ -36,23 +37,10 @@ export class RegisterComponent implements OnInit {
 
   ngOnInit(): void {
     this.registerForm = this.fb.group({
-      email: [''],
       username: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(PASSWORD_MIN_LENGTH)]],
       password_confirm: ['', Validators.required]
     }, { validators: this.passwordMatchValidator });
-
-    this.registerForm.get('username')!.valueChanges.subscribe(value => {
-      this.registerForm.get('email')!.setValue(value, { emitEvent: false });
-    });
-
-    this.registerForm.get('password')!.valueChanges.subscribe(() => {
-      this.registerForm.updateValueAndValidity();
-    });
-
-    this.registerForm.get('password_confirm')!.valueChanges.subscribe(() => {
-      this.registerForm.updateValueAndValidity();
-    });
   }
 
 
@@ -76,8 +64,8 @@ export class RegisterComponent implements OnInit {
     this.formError = '';
     this.requestloading = true;
 
-    const { email, password, password_confirm } = this.registerForm.value;
-    this.api.registerUser({ email, password, confirmed_password: password_confirm }).subscribe({
+    const { username, password, password_confirm } = this.registerForm.value;
+    this.api.registerUser({ email: username, password, confirmed_password: password_confirm }).subscribe({
       next: () => {
         this.registerSuccess = true;
         this.requestloading = false;

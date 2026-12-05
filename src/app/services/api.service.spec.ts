@@ -78,6 +78,14 @@ describe('ApiService', () => {
     req.flush({});
   });
 
+  it('keeps uid and token from the link inside their own path segment', () => {
+    service.activateAccount('../MQ', '../../logout').subscribe();
+    httpMock.expectOne('/api/activate/..%2FMQ/..%2F..%2Flogout/').flush({});
+
+    service.resetPasswordConfirm('../MQ', '../../logout', { new_password: 'secret12', confirm_password: 'secret12' }).subscribe();
+    httpMock.expectOne('/api/password_confirm/..%2FMQ/..%2F..%2Flogout/').flush({});
+  });
+
   it('getVideos reads /api/video/', () => {
     service.getVideos().subscribe();
     const req = httpMock.expectOne('/api/video/');
@@ -118,13 +126,6 @@ describe('ApiService', () => {
     expect(req.request.context.get(SHOWS_OWN_ERRORS)).toBe(true);
     req.flush({ progress: 40, current_resolution: '480p', status: 'processing' });
     expect(status).toBe('processing');
-  });
-
-  it('updateVideo patches /api/video/1/', () => {
-    service.updateVideo(1, { title: 'New' }).subscribe();
-    const req = httpMock.expectOne('/api/video/1/');
-    expect(req.request.method).toBe('PATCH');
-    req.flush({});
   });
 
   it('the form calls leave error display to their component (SHOWS_OWN_ERRORS)', () => {

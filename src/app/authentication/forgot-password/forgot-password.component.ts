@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy, OnInit } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, Validators, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ApiService } from 'src/app/services/api.service';
@@ -14,11 +14,12 @@ import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./forgot-password.component.scss']
 })
-export class ForgotPasswordComponent implements OnInit {
+export class ForgotPasswordComponent implements OnInit, OnDestroy {
   forgotForm!: FormGroup;
   loading = false;
   success = false;
   formError = '';
+  redirectTimer?: ReturnType<typeof setTimeout>;
 
   fb = inject(FormBuilder);
   api = inject(ApiService);
@@ -38,7 +39,7 @@ export class ForgotPasswordComponent implements OnInit {
       next: () => {
         this.loading = false;
         this.success = true;
-        setTimeout(() => {
+        this.redirectTimer = setTimeout(() => {
           this.router.navigate(['/login']);
         }, 3500);
       },
@@ -50,5 +51,9 @@ export class ForgotPasswordComponent implements OnInit {
           : 'Could not send reset instructions. Please try again in a moment.';
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    clearTimeout(this.redirectTimer);
   }
 }
