@@ -26,6 +26,7 @@ export class MainLayoutComponent {
   readonly attestationsUrl = ATTESTATIONS_URL;
   /** null until loaded, and when the build is unknown. */
   readonly build = signal<BuildInfo | null>(null);
+  readonly logoutError = signal('');
 
   constructor() {
     // /version.json is only read once the switch is on, and only the first time.
@@ -38,7 +39,11 @@ export class MainLayoutComponent {
   }
 
   logout(): void {
-    this.authService.logout().subscribe(() => this.router.navigate(['/']));
+    this.logoutError.set('');
+    this.authService.logout().subscribe({
+      next: () => this.router.navigate(['/']),
+      error: () => this.logoutError.set('Logging out did not work. Please try again in a moment.'),
+    });
   }
 
 }

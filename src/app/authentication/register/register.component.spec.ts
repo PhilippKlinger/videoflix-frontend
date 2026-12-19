@@ -31,6 +31,11 @@ describe('RegisterComponent', () => {
     expect(input.getAttribute('autocomplete')).toBe('email');
   });
 
+  it('marks both password fields as a new password for password managers', () => {
+    const inputs: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('input[formControlName^="password"]'));
+    expect(inputs.map(input => input.getAttribute('autocomplete'))).toEqual(['new-password', 'new-password']);
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -49,6 +54,14 @@ describe('RegisterComponent', () => {
     expect(registerSpy).toHaveBeenCalledWith({ email: 'a@b.de', password: 'secret12', confirmed_password: 'secret12' });
   });
 
+  it('the mismatch follows a later change of the first password', () => {
+    component.registerForm.patchValue({ password: 'secret12', password_confirm: 'secret13' });
+    expect(component.registerForm.hasError('mismatch')).toBe(true);
+
+    component.registerForm.get('password')!.setValue('secret13');
+    expect(component.registerForm.hasError('mismatch')).toBe(false);
+  });
+
   it('password with 7 characters is invalid, with 8 valid', () => {
     const password = component.registerForm.get('password')!;
     password.setValue('abcdefg1');
@@ -60,6 +73,21 @@ describe('RegisterComponent', () => {
   it('shows PASSWORD_HINT at the field', () => {
     const hint = fixture.nativeElement.querySelector('mat-hint');
     expect(hint?.textContent).toContain(PASSWORD_HINT);
+  });
+
+  it('tells at the confirmation field when the passwords differ', () => {
+    const confirm: HTMLInputElement = fixture.nativeElement.querySelector('input[formControlName="password_confirm"]');
+    const field: HTMLElement = confirm.closest('mat-form-field')!;
+    component.registerForm.patchValue({ username: 'a@b.de', password: 'secret12', password_confirm: 'secret13' });
+    confirm.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')?.textContent).toContain('Passwords must match.');
+
+    component.registerForm.patchValue({ password_confirm: 'secret12' });
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')).toBeNull();
   });
 
   it('server rejection of the password shows PASSWORD_HINT at the field, not the server text', () => {

@@ -53,6 +53,21 @@ describe('ResetPasswordComponent', () => {
     expect(component.resetForm.errors?.['mismatch']).toBe(true);
   });
 
+  it('tells at the confirmation field when the passwords differ', () => {
+    const confirm: HTMLInputElement = fixture.nativeElement.querySelector('input[formControlName="confirm_password"]');
+    const field: HTMLElement = confirm.closest('mat-form-field')!;
+    component.resetForm.setValue({ new_password: 'secret12', confirm_password: 'secret13' });
+    confirm.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')?.textContent).toContain('Passwords must match.');
+
+    component.resetForm.patchValue({ confirm_password: 'secret12' });
+    fixture.detectChanges();
+
+    expect(field.querySelector('mat-error')).toBeNull();
+  });
+
   it('password with 7 characters is invalid, with 8 valid', () => {
     const password = component.resetForm.get('new_password')!;
     password.setValue('abcdefg1');

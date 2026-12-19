@@ -6,7 +6,7 @@ import { MaterialModule } from 'src/app/material/material.module';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthLayoutComponent } from '../auth-layout/auth-layout.component';
 import { ApiService } from 'src/app/services/api.service';
-import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, isPasswordRejection } from '../password-rules';
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, PasswordMismatchMatcher, isPasswordRejection } from '../password-rules';
 
 @Component({
   selector: 'app-reset-password',
@@ -32,6 +32,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
   token = '';
   formError = '';
   readonly passwordHint = PASSWORD_HINT;
+  readonly mismatchMatcher = new PasswordMismatchMatcher();
 
 
   fb = inject(FormBuilder);

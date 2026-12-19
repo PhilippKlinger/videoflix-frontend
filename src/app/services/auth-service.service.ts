@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize, of, switchMap, tap } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+import { BehaviorSubject, Observable, catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { ApiService } from './api.service';
 import { VideoService } from './video.service';
 import { CurrentUser, LoginRequest } from '../models/user.model';
@@ -33,11 +34,15 @@ export class AuthService {
     return this.api.startDemo().pipe(switchMap(() => this.loadCurrentUser()));
   }
 
-  /** Ends the session locally even if the server call fails (e.g. expired cookie). */
+  /**
+   * Ends the session locally once the server has ended it; a 401 means it was already over.
+   * Any other failure leaves the cookies in place, so the caller must not report a logout.
+   */
   logout(): Observable<void> {
     return this.api.logoutUser().pipe(
-      catchError(() => of(undefined)),
-      finalize(() => this.clearSession())
+      catchError((error: unknown) =>
+        error instanceof HttpErrorResponse && error.status === 401 ? of(undefined) : throwError(() => error)),
+      tap(() => this.clearSession())
     );
   }
 

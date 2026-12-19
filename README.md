@@ -31,7 +31,7 @@ How the app, the API and the worker fit together: [upload-to-playback diagram](h
 
 ## Tech stack
 
-- Angular 22.2 with standalone components, Angular Material 22.2
+- Angular 22.3 with standalone components, Angular Material 22.3
 - TypeScript 6.0, RxJS 7.8
 - hls.js 1.7 for playback
 - Vitest (browser mode, headless Chromium) for unit tests, Playwright for end-to-end tests

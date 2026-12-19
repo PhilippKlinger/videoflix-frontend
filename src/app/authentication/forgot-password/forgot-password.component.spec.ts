@@ -1,8 +1,9 @@
+import type { Mock } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
-import { throwError } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
 
 import { ApiService } from 'src/app/services/api.service';
 
@@ -33,6 +34,31 @@ describe('ForgotPasswordComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('redirect after the mail was requested', () => {
+    let navigateSpy: Mock;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      navigateSpy = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      vi.spyOn(TestBed.inject(ApiService), 'forgotPassword').mockReturnValue(of({}));
+      component.forgotForm.setValue({ email: 'a@b.de' });
+      component.onSubmit();
+    });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('goes to the login page after 3.5 seconds', () => {
+      vi.advanceTimersByTime(3500);
+      expect(navigateSpy).toHaveBeenCalledWith(['/login']);
+    });
+
+    it('does not happen once the page was left', () => {
+      fixture.destroy();
+      vi.advanceTimersByTime(3500);
+      expect(navigateSpy).not.toHaveBeenCalled();
+    });
   });
 
   const failures: [

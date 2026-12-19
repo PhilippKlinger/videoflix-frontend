@@ -12,6 +12,10 @@
 
     </header>
 
+    @if (logoutError()) {
+        <p class="logout-error" role="alert">{{ logoutError() }}</p>
+    }
+
     <main class="main-content">
         <ng-content></ng-content>
     </main>

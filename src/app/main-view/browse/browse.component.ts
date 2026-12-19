@@ -116,10 +116,6 @@ export class BrowseComponent implements OnInit {
     });
   }
 
-  favoriteVideo(video: Video) {
-    console.log('Favorited:', video);
-  }
-
   /** Tiles open the details first; the player follows on "Play". */
   openDetails(video: Video): void {
     this.dialog.open<VideoDetailsComponent, { video: Video }, 'play'>(VideoDetailsComponent, {

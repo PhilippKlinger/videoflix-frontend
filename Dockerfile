@@ -1,6 +1,6 @@
 # Static frontend image: Angular build stage, then unprivileged nginx (VFX-10).
 # Base images pinned by digest, same Node major as the CI.
-FROM node:24.22.2-alpine3.24@sha256:8a32c8cf649a49915a66e81e7a609223c708d0adabf288ee3f4077d765542f85 AS build
+FROM node:24.22.3-alpine3.24@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS build
 WORKDIR /app
 # Dependencies before the source: the install layer stays cached while only code changes.
 COPY package.json package-lock.json ./

@@ -27,7 +27,7 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
             <mat-label>Password</mat-label>
-            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password">
+            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password">
             <mat-icon matPrefix>lock</mat-icon>
             <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()"
               [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
@@ -48,14 +48,14 @@
           </mat-form-field>
           <mat-form-field appearance="outline" class="full-width">
             <mat-label>Confirm Password</mat-label>
-            <input matInput [type]="showConfirmPassword ? 'text' : 'password'" formControlName="password_confirm">
+            <input matInput [type]="showConfirmPassword ? 'text' : 'password'" formControlName="password_confirm"
+              autocomplete="new-password" [errorStateMatcher]="mismatchMatcher">
             <mat-icon matPrefix>lock</mat-icon>
             <button mat-icon-button matSuffix type="button" (click)="toggleConfirmPasswordVisibility()"
               [attr.aria-label]="showConfirmPassword ? 'Hide password confirmation' : 'Show password confirmation'">
               <mat-icon>{{ showConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
             </button>
-            @if ((registerForm.get('password_confirm')?.touched || registerForm.get('password')?.touched)
-              && registerForm.errors?.['mismatch']) {
+            @if (registerForm.hasError('mismatch')) {
               <mat-error>
                 Passwords must match.
               </mat-error>
