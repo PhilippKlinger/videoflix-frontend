@@ -9,6 +9,7 @@ Single-page web app for Videoflix, a small video streaming platform: sign up and
 ![Angular 22](https://img.shields.io/badge/angular-22-red.svg)
 ![TypeScript 6.0](https://img.shields.io/badge/typescript-6.0-blue.svg)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/PhilippKlinger/videoflix-frontend)](https://github.com/PhilippKlinger/videoflix-frontend/releases/latest)
 [![Live](https://img.shields.io/badge/live-videoflix.philipp--klinger.com-informational)](https://videoflix.philipp-klinger.com)
 
 ## Table of Contents
